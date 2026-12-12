@@ -5,7 +5,11 @@ import { fileURLToPath } from "node:url";
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const bun = process.env.MIWARANG_BUN ?? "bun";
-const child = spawn(bun, [resolve(root, "src/installer.ts"), ...process.argv.slice(2)], {
+const [command, ...args] = process.argv.slice(2);
+const scriptArgs = command === "mcp"
+  ? [resolve(root, "src/mcp-server.ts"), ...args]
+  : [resolve(root, "src/installer.ts"), ...process.argv.slice(2)];
+const child = spawn(bun, scriptArgs, {
   stdio: "inherit",
 });
 

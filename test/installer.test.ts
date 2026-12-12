@@ -88,7 +88,7 @@ describe("miwarang installer", () => {
   test("mcp target prints a ready-to-paste snippet", async () => {
     const [snippet] = await runInstall("mcp");
     const parsed = JSON.parse(snippet);
-    expect(parsed.mcpServers.miwarang.command).toBe("bun");
+    expect(parsed.mcpServers.miwarang).toEqual({ command: "bunx", args: ["miwarang", "mcp"] });
     expect(mcpSnippet()).toContain("miwarang");
   });
 
@@ -112,7 +112,9 @@ describe("miwarang installer", () => {
     expect(result.code).toBe(0);
     expect(result.stdout).toContain('"mcpServers"');
     expect(result.stdout).toContain('"miwarang"');
-    expect(result.stdout).toContain("src/mcp-server.ts");
+    expect(result.stdout).toContain('"bunx"');
+    expect(result.stdout).toContain('"mcp"');
+    expect(result.stdout).not.toContain(REPO);
     expect(result.stderr).toBe("");
   }, 15000);
 

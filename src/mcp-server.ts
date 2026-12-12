@@ -94,7 +94,15 @@ function toolResult(text: string, details: Record<string, unknown>) {
 
 async function main() {
   const configPath = process.env.MIWARANG_CONFIG ?? join(homedir(), ".config/miwarang/config.json");
-  const config = await loadConfig(configPath);
+  const config = await loadConfig(configPath).catch((error: NodeJS.ErrnoException) => {
+    if (error.code !== "ENOENT") throw error;
+    console.error(
+      `Miwarang config not found at ${configPath}. Run: npx miwarang init. ` +
+      "For an MCP-only setup, copy and edit config.example.json at that path, " +
+      "or set MIWARANG_CONFIG to your existing config file.",
+    );
+    process.exit(1);
+  });
   const store = new RunStore({ directory: config.runsDirectory });
   const tracker = createRunTracker({
     readCommandState: async (id) => (await store.get(id))?.state as string | undefined,

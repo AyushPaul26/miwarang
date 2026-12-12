@@ -1,6 +1,6 @@
 import { describe, expect, test } from "bun:test";
 import { spawn } from "node:child_process";
-import { mkdtemp, writeFile } from "node:fs/promises";
+import { mkdtemp, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 
@@ -59,6 +59,29 @@ async function makeConfig() {
 }
 
 describe("miwarang MCP stdio server", () => {
+  test("the package mcp command reports a missing config without writing a protocol frame", async () => {
+    const dir = await mkdtemp(join(tmpdir(), "miwarang-missing-"));
+    const missing = join(dir, "missing config.json");
+    const bin = new URL("../bin/miwarang.js", import.meta.url).pathname;
+    try {
+      const child = Bun.spawn(["node", bin, "mcp"], {
+        cwd: dir,
+        env: { ...process.env, MIWARANG_CONFIG: missing, MIWARANG_BUN: process.execPath },
+        stdin: "ignore", stdout: "pipe", stderr: "pipe",
+      });
+      const [code, stdout, stderr] = await Promise.all([
+        child.exited, new Response(child.stdout).text(), new Response(child.stderr).text(),
+      ]);
+      expect(code).toBe(1);
+      expect(stdout).toBe("");
+      expect(stderr).toContain(missing);
+      expect(stderr).toContain("npx miwarang init");
+      expect(stderr).not.toContain("ENOENT");
+    } finally {
+      await rm(dir, { recursive: true, force: true });
+    }
+  });
+
   test("answers initialize, tools/list, and a delegate call through the configured chain", async () => {
     const configPath = await makeConfig();
     const { child, frames, send } = startServer(configPath);

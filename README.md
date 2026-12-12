@@ -58,7 +58,14 @@ senpi -e ~/Projects/miwarang/src/extension.ts
 
 ## MCP server
 
-Run the server directly for any MCP host:
+The snippet from `npx miwarang init --target mcp` uses `bunx miwarang mcp`
+so it can run without a source checkout. Make sure your MCP host can find
+`bunx` on its PATH. The generic MCP target prints the snippet but does not
+create a config. For an MCP-only setup, copy and edit
+[`config.example.json`](config.example.json) at
+`~/.config/miwarang/config.json`, or point `MIWARANG_CONFIG` at your edited copy.
+
+When working from a source checkout, you can also run the server directly:
 
 ```sh
 MIWARANG_CONFIG=~/.config/miwarang/config.json bun src/mcp-server.ts

@@ -167,11 +167,10 @@ async function uninstall(target: TargetId, global: boolean): Promise<string[]> {
 }
 
 function mcpSnippet(): string {
-  const entry = serverEntry();
   return JSON.stringify(
     {
       mcpServers: {
-        miwarang: { command: entry.command, args: entry.args },
+        miwarang: { command: "bunx", args: ["miwarang", "mcp"] },
       },
     },
     null,
